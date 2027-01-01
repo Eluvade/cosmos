@@ -24,10 +24,11 @@ const nextTick = () => new Promise<void>(resolve => setTimeout(resolve, 0));
 export class WebGLRenderer implements Renderer {
   readonly surface: Surface;
   private readonly gl: WebGLRenderingContext;
-  private readonly quad: WebGLBuffer | null;
-  private readonly noise: WebGLTexture | null;
-  private readonly parallel: ParallelCompile | null;
   private readonly programs = new Map<string, BuiltProgram>();
+  private readonly listening = new AbortController();
+  private quad: WebGLBuffer | null = null;
+  private noise: WebGLTexture | null = null;
+  private parallel: ParallelCompile | null = null;
 
   constructor(surface: Surface = createCanvas(1)) {
     const gl = surface.getContext('webgl', {
@@ -40,12 +41,17 @@ export class WebGLRenderer implements Renderer {
     if (!gl) throw new Error('WebGL not supported');
     this.surface = surface;
     this.gl = gl;
-    this.parallel = gl.getExtension('KHR_parallel_shader_compile') as ParallelCompile | null;
-    this.quad = this.createQuad();
-    this.noise = this.createNoiseTexture();
+    this.createResources();
+
+    // Browsers drop contexts when a GPU resets or a phone needs the memory.
+    // Cancelling the event asks for the context back; everything in it is gone.
+    const { signal } = this.listening;
+    surface.addEventListener('webglcontextlost', event => event.preventDefault(), { signal });
+    surface.addEventListener('webglcontextrestored', () => this.createResources(), { signal });
   }
 
   async prepare(programs: readonly Program[]): Promise<void> {
+    if (this.isLost()) return;
     // Start every build before waiting on any, so the driver can overlap them.
     const building = programs.map(program => this.build(program));
     for (const built of building) {
@@ -56,6 +62,7 @@ export class WebGLRenderer implements Renderer {
   }
 
   draw(program: Program, uniforms: Uniforms, size: number): void {
+    if (this.isLost()) return;
     const { gl, surface } = this;
     const built = this.build(program);
     const setters = this.settersOf(built);
@@ -103,6 +110,7 @@ export class WebGLRenderer implements Renderer {
   }
 
   dispose(): void {
+    this.listening.abort();
     const { gl } = this;
     for (const { handle, shaders } of this.programs.values()) {
       shaders.forEach(shader => gl.deleteShader(shader));
@@ -149,7 +157,10 @@ export class WebGLRenderer implements Renderer {
     if (built.setters) return built.setters;
     const { gl } = this;
     const { handle, shaders } = built;
-    if (!gl.getProgramParameter(handle, gl.LINK_STATUS) && !gl.isContextLost()) {
+    const linked: boolean | null = gl.getProgramParameter(handle, gl.LINK_STATUS);
+    // null, rather than false, means the context went away mid-build.
+    if (linked === null || gl.isContextLost()) return new Map();
+    if (!linked) {
       const logs = [...shaders.map(shader => gl.getShaderInfoLog(shader)), gl.getProgramInfoLog(handle)];
       throw new Error(`Shader build error: ${logs.filter(Boolean).join('\n')}`);
     }
@@ -180,6 +191,14 @@ export class WebGLRenderer implements Renderer {
   }
 
   // --- Static resources ---
+
+  /** Set up a new or restored context. Programs are rebuilt as they are drawn. */
+  private createResources(): void {
+    this.programs.clear();
+    this.parallel = this.gl.getExtension('KHR_parallel_shader_compile') as ParallelCompile | null;
+    this.quad = this.createQuad();
+    this.noise = this.createNoiseTexture();
+  }
 
   private createQuad(): WebGLBuffer | null {
     const { gl } = this;

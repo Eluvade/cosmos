@@ -174,6 +174,26 @@ export default async function checks() {
     assert(gap < 0.5, `differs by ${gap}`);
   });
 
+  await check('survives losing and regaining the context', async () => {
+    const canvas = gen.getCanvas();
+    const loss = canvas.getContext('webgl').getExtension('WEBGL_lose_context');
+    const event = name => new Promise(done => canvas.addEventListener(name, done, { once: true }));
+    const before = shot(CelestialType.Aquatic);
+
+    const lost = event('webglcontextlost');
+    loss.loseContext();
+    await lost;
+    assert(gen.isContextLost(), 'not reported as lost');
+    gen.render({ type: CelestialType.Aquatic, seed: 1, resolution: SIZE }, 0);
+    await gen.precompile();
+
+    const restored = event('webglcontextrestored');
+    await new Promise(done => setTimeout(done, 50));
+    loss.restoreContext();
+    await restored;
+    assert(difference(before, shot(CelestialType.Aquatic)) === 0, 'draws differently afterwards');
+  });
+
   await check('dispose leaves no GL errors behind', () => {
     const gl = gen.getCanvas().getContext('webgl');
     gen.dispose();

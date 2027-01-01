@@ -20,13 +20,13 @@ export interface Renderer {
   readonly surface: Surface;
   /** Start building programs, resolving once all are ready to draw. */
   prepare(programs: readonly Program[]): Promise<void>;
-  /** Draw a program over the surface, resized to `size` pixels square. */
+  /** Draw a program over the surface, resized to `size` pixels square. Does nothing while lost. */
   draw(program: Program, uniforms: Uniforms, size: number): void;
   /** Copy the last draw onto a 2D canvas that later draws will not overwrite. */
   snapshot(): Surface;
   /** Straight-alpha RGBA of the last draw, top row first. */
   readPixels(): Uint8ClampedArray<ArrayBuffer>;
-  /** True once the backend can no longer draw and must be replaced. */
+  /** True while the backend cannot draw. It may recover by itself. */
   isLost(): boolean;
   dispose(): void;
 }
