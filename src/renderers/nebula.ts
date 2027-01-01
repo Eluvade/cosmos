@@ -14,7 +14,7 @@
 // The canvas is only a sink for already-finished pixels.
 // ============================================================================
 
-import type { NebulaColors } from '../types.js';
+import type { NebulaColors } from '../core/types.js';
 
 // ============================================================================
 // Seeded RNG

@@ -1,8 +1,8 @@
-import type { RenderProfile } from '../types.js';
-import { CelestialType } from '../types.js';
-import { PALETTES, COLOR_SLOTS, LOOP_LCMS } from '../palettes.js';
+import type { RenderProfile } from '../core/types.js';
+import { CelestialType } from '../core/types.js';
+import { PALETTES, COLOR_SLOTS, LOOP_LCMS } from '../core/palettes.js';
 import { FRAG_STAR } from '../glsl/standalone/star.glsl.js';
-import { starPalette } from '../star-palette.js';
+import { starPalette } from '../core/star-palette.js';
 
 export const starProfile: RenderProfile = {
   type: CelestialType.Star,

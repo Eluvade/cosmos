@@ -3,7 +3,7 @@
 // Used by: TerrainWet (cutoff=0.5), Aquatic (cutoff=0.65)
 // ============================================================================
 
-import type { ShaderFeature } from '../../types.js';
+import type { ShaderFeature } from '../../core/types.js';
 
 /**
  * Land mass layer with 4 elevation levels and light-influenced shading.

@@ -9,10 +9,10 @@ import {
   type RGBA,
   type NebulaColors,
   type RenderProfile,
-} from './types.js';
-import { PALETTES, COLOR_SLOTS, LOOP_LCMS } from './palettes.js';
+} from './core/types.js';
+import { PALETTES, COLOR_SLOTS, LOOP_LCMS } from './core/palettes.js';
 import { createFallbackTexture, uploadTexture } from './webgl.js';
-import { generateFallbackNoise, loadNoiseImage } from './noise.js';
+import { generateFallbackNoise, loadNoiseImage } from './core/noise.js';
 import { ShaderRenderer } from './renderers/shader-renderer.js';
 import { BlackHoleRenderer } from './renderers/black-hole.js';
 import { renderNebula } from './renderers/nebula.js';
@@ -320,10 +320,10 @@ export class CelestialGenerator {
 // Re-exports
 // ============================================================================
 
-export { CelestialType } from './types.js';
-export type { CelestialParams, CelestialConfig, RGBA, RGB, NebulaColors } from './types.js';
+export { CelestialType } from './core/types.js';
+export type { CelestialParams, CelestialConfig, RGBA, RGB, NebulaColors } from './core/types.js';
 export { renderNebula } from './renderers/nebula.js';
-export { hashSeed, inclinationFor, unitFromSeed } from './seed.js';
-export { galaxyPalette, GALAXY_BASINS, type HueBasin } from './galaxy-palette.js';
-export { starPalette, starClassFor, starTemperature, STAR_CLASSES, type StarClass } from './star-palette.js';
-export { srgbToOklch, oklchToSrgb, mixOklab, blackbodyToSrgb, type OKLCh } from './color.js';
+export { hashSeed, inclinationFor, unitFromSeed } from './core/seed.js';
+export { galaxyPalette, GALAXY_BASINS, type HueBasin } from './core/galaxy-palette.js';
+export { starPalette, starClassFor, starTemperature, STAR_CLASSES, type StarClass } from './core/star-palette.js';
+export { srgbToOklch, oklchToSrgb, mixOklab, blackbodyToSrgb, type OKLCh } from './core/color.js';

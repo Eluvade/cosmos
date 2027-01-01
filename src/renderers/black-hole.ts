@@ -3,7 +3,7 @@
 // Extracted from the monolithic celestial-generator.ts
 // ============================================================================
 
-import type { RGBA, BHGradientStop, BHMaskStop, BHTheme, BlackHoleState } from '../types.js';
+import type { RGBA, BHGradientStop, BHMaskStop, BHTheme, BlackHoleState } from '../core/types.js';
 import { createProgram, uploadBHTexture } from '../webgl.js';
 
 // ============================================================================

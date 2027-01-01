@@ -3,7 +3,7 @@
 // Used by: TerrainWet, Aquatic, Ice
 // ============================================================================
 
-import type { ShaderFeature } from '../../types.js';
+import type { ShaderFeature } from '../../core/types.js';
 
 /**
  * Cloud layer with circle noise and FBM, light-stepped coloring.

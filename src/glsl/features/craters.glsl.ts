@@ -3,7 +3,7 @@
 // Used by: Barren, Molten
 // ============================================================================
 
-import type { ShaderFeature } from '../../types.js';
+import type { ShaderFeature } from '../../core/types.js';
 
 /**
  * Crater layer with two circleCrater passes and light-influenced shadow.

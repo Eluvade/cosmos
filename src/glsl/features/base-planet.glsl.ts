@@ -3,7 +3,7 @@
 // Used by: TerrainWet, Aquatic, Barren, Molten, Ice
 // ============================================================================
 
-import type { ShaderFeature } from '../../types.js';
+import type { ShaderFeature } from '../../core/types.js';
 
 /**
  * Base planet surface with FBM noise and 3-level light darkening.

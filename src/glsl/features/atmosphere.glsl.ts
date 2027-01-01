@@ -3,7 +3,7 @@
 // Used by: TerrainWet, Aquatic
 // ============================================================================
 
-import type { ShaderFeature } from '../../types.js';
+import type { ShaderFeature } from '../../core/types.js';
 
 /**
  * Atmospheric glow ring extending beyond the planet surface.

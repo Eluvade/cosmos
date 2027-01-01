@@ -2,9 +2,9 @@
 // Shader Renderer — generic single-pass GLSL celestial body renderer
 // ============================================================================
 
-import type { CelestialParams, RenderProfile, RGBA } from '../types.js';
-import { CelestialType } from '../types.js';
-import { hashSeed, inclinationFor } from '../seed.js';
+import type { CelestialParams, RenderProfile, RGBA } from '../core/types.js';
+import { CelestialType } from '../core/types.js';
+import { hashSeed, inclinationFor } from '../core/seed.js';
 import { createProgram } from '../webgl.js';
 import { composeShader, standaloneShader } from '../glsl/composer.js';
 import { VERT_SRC } from '../glsl/header.glsl.js';

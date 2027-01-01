@@ -1,6 +1,6 @@
-import type { RenderProfile } from '../types.js';
-import { CelestialType } from '../types.js';
-import { PALETTES, COLOR_SLOTS, LOOP_LCMS } from '../palettes.js';
+import type { RenderProfile } from '../core/types.js';
+import { CelestialType } from '../core/types.js';
+import { PALETTES, COLOR_SLOTS, LOOP_LCMS } from '../core/palettes.js';
 import { basePlanet } from '../glsl/features/base-planet.glsl.js';
 import { flowLayer } from '../glsl/features/flow-layer.glsl.js';
 import { clouds } from '../glsl/features/clouds.glsl.js';

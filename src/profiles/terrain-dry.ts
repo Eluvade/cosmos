@@ -1,6 +1,6 @@
-import type { RenderProfile } from '../types.js';
-import { CelestialType } from '../types.js';
-import { PALETTES, COLOR_SLOTS, LOOP_LCMS } from '../palettes.js';
+import type { RenderProfile } from '../core/types.js';
+import { CelestialType } from '../core/types.js';
+import { PALETTES, COLOR_SLOTS, LOOP_LCMS } from '../core/palettes.js';
 import { FRAG_TERRAIN_DRY } from '../glsl/standalone/terrain-dry.glsl.js';
 
 export const terrainDryProfile: RenderProfile = {

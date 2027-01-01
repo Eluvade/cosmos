@@ -3,7 +3,7 @@
 // Used by: Molten (oct=5), Ice (oct=4)
 // ============================================================================
 
-import type { ShaderFeature } from '../../types.js';
+import type { ShaderFeature } from '../../core/types.js';
 
 /**
  * Flow layer (lava rivers or frozen lakes) using wide-wrap FBM.

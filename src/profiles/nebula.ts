@@ -1,6 +1,6 @@
-import type { RenderProfile } from '../types.js';
-import { CelestialType } from '../types.js';
-import { LOOP_LCMS } from '../palettes.js';
+import type { RenderProfile } from '../core/types.js';
+import { CelestialType } from '../core/types.js';
+import { LOOP_LCMS } from '../core/palettes.js';
 
 export const nebulaProfile: RenderProfile = {
   type: CelestialType.Nebula,

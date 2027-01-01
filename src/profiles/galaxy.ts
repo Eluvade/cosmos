@@ -1,8 +1,8 @@
-import type { RenderProfile } from '../types.js';
-import { CelestialType } from '../types.js';
-import { PALETTES, COLOR_SLOTS, LOOP_LCMS } from '../palettes.js';
+import type { RenderProfile } from '../core/types.js';
+import { CelestialType } from '../core/types.js';
+import { PALETTES, COLOR_SLOTS, LOOP_LCMS } from '../core/palettes.js';
 import { FRAG_GALAXY } from '../glsl/standalone/galaxy.glsl.js';
-import { galaxyPalette } from '../galaxy-palette.js';
+import { galaxyPalette } from '../core/galaxy-palette.js';
 
 export const galaxyProfile: RenderProfile = {
   type: CelestialType.Galaxy,

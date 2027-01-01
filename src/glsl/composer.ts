@@ -4,7 +4,7 @@
 
 import { GLSL_HEADER } from './header.glsl.js';
 import { GLSL_COMMON } from './common.glsl.js';
-import type { BoundFeature } from '../types.js';
+import type { BoundFeature } from '../core/types.js';
 
 /**
  * Compose a complete fragment shader from an ordered list of features.
