@@ -32,7 +32,10 @@ export class CelestialGenerator extends BodyRenderer {
     return this.renderer.surface as HTMLCanvasElement;
   }
 
-  /** True if the browser has dropped the WebGL context. Create a new generator. */
+  /**
+   * True while the browser has taken the WebGL context away. Rendering does
+   * nothing until it is given back, and then carries on by itself.
+   */
   isContextLost(): boolean {
     return this.renderer.isLost();
   }
@@ -96,7 +99,11 @@ const toRgba = ([r, g, b]: RGB): RGBA => [r / 255, g / 255, b / 255, 1];
  * @param colors Optional color overrides; the rest come from the seed.
  */
 export function renderNebula(seed: number, size = 512, colors: NebulaColors = {}): Surface {
-  if (baker?.isContextLost()) baker = undefined;
+  // A nebula cannot wait for its context to come back, so start afresh.
+  if (baker?.isContextLost()) {
+    baker.dispose();
+    baker = undefined;
+  }
   baker ??= new CelestialGenerator();
 
   const overrides: Palette = {};

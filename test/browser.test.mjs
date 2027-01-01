@@ -1,12 +1,18 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { findBrowser, runInBrowser } from './support/browser.mjs';
+import { findEngines, runInBrowser } from './support/browser.mjs';
 
-// A missing browser is a skip on a laptop, but a failure in CI.
-const skip = !findBrowser() && !process.env.CI && 'no Chromium-family browser; set COSMOS_BROWSER';
+const engines = findEngines();
 
-test('rendering in a real browser', { skip }, async t => {
-  const results = await runInBrowser('/test/browser/checks.mjs');
-  assert.ok(results.length > 0);
-  for (const { name, error } of results) await t.test(name, () => assert.equal(error, undefined));
+// No browser at all is a skip on a laptop, but a failure in CI.
+test('a browser is available', { skip: !process.env.CI && !engines.length && 'none found' }, () => {
+  assert.ok(engines.length);
 });
+
+for (const engine of engines) {
+  test(`rendering in ${engine}`, async t => {
+    const results = await runInBrowser('/test/browser/checks.mjs', {}, { engine });
+    assert.ok(results.length > 0);
+    for (const { name, error, skip } of results) await t.test(name, { skip }, () => assert.equal(error, undefined));
+  });
+}

@@ -121,7 +121,7 @@ const gen = new CelestialGenerator(canvas?: HTMLCanvasElement);
 | `render(params, time)` | Render a celestial body. Returns `HTMLCanvasElement`. |
 | `renderToImageData(params, time)` | Render and return pixel data as `ImageData`. |
 | `precompile(types?)` | Compile shaders in parallel without blocking. |
-| `isContextLost()` | Whether the browser dropped the WebGL context. |
+| `isContextLost()` | Whether the browser has taken the WebGL context away. Rendering resumes by itself once it is restored. |
 | `getCanvas()` | Get the underlying canvas element. |
 | `getLoopDuration(type, speed?)` | Get seamless loop duration in seconds. All types share one clock: planets turn once per 20 s at speed 1, and every loop divides 60 s. |
 | `dispose()` | Release all WebGL resources. |
@@ -423,12 +423,16 @@ npm run bench                # ms per frame for each type
 npm run bench -- other/dist  # the same, compared with another build
 ```
 
-The browser checks drive an installed Chrome, Edge or Chromium directly. Set
-`COSMOS_BROWSER` if yours is somewhere unusual.
+The browser checks use an installed Chrome, Edge or Chromium. Set
+`COSMOS_CHROMIUM` if yours is somewhere unusual, and `COSMOS_FIREFOX` or
+`COSMOS_WEBKIT` to the executable of a standalone build, such as Playwright's,
+to run them there too.
 
 ## Browser Support
 
-Requires WebGL 1.0. Works in all modern browsers.
+Requires WebGL 1.0. Works in all modern browsers; the rendering checks run in
+Chromium, Firefox and WebKit. Rendering a nebula inside a worker also needs
+`OffscreenCanvas` with WebGL, which Safari has since version 17.
 
 ## Credits
 
