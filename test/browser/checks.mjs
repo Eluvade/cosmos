@@ -1,4 +1,4 @@
-// Checks that need a real WebGL context. Returns { name, error? } per check.
+// Checks that need a real WebGL context. Returns { name, error?, skip? } per check.
 import { CelestialGenerator, CelestialType, renderNebula } from '/dist/index.js';
 
 const SIZE = 96;
@@ -150,7 +150,9 @@ export default async function checks() {
   await check('pixel readback matches the canvas, top row first', () => {
     const params = { type: CelestialType.Barren, seed: 5, resolution: SIZE };
     const data = gen.renderToImageData(params, 0).data;
-    const ctx = new OffscreenCanvas(SIZE, SIZE).getContext('2d');
+    const canvas = document.createElement('canvas');
+    canvas.width = canvas.height = SIZE;
+    const ctx = canvas.getContext('2d');
     ctx.drawImage(gen.render(params, 0), 0, 0);
     assert(difference(data, ctx.getImageData(0, 0, SIZE, SIZE).data) < 1, 'differs');
   });
@@ -164,7 +166,9 @@ export default async function checks() {
     assert(difference(before, read(red)) > 0.5, 'colors ignored');
   });
 
-  await check('renderNebula in a worker matches the main thread', async () => {
+  const workerCheck = 'renderNebula in a worker matches the main thread';
+  if (typeof OffscreenCanvas === 'undefined') results.push({ name: workerCheck, skip: 'no OffscreenCanvas in this build' });
+  else await check(workerCheck, async () => {
     const main = renderNebula(9000, SIZE).getContext('2d').getImageData(0, 0, SIZE, SIZE).data;
     const gap = difference(main, await inWorker());
     assert(gap < 0.5, `differs by ${gap}`);

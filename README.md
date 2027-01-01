@@ -423,12 +423,16 @@ npm run bench                # ms per frame for each type
 npm run bench -- other/dist  # the same, compared with another build
 ```
 
-The browser checks drive an installed Chrome, Edge or Chromium directly. Set
-`COSMOS_BROWSER` if yours is somewhere unusual.
+The browser checks use an installed Chrome, Edge or Chromium. Set
+`COSMOS_CHROMIUM` if yours is somewhere unusual, and `COSMOS_FIREFOX` or
+`COSMOS_WEBKIT` to the executable of a standalone build, such as Playwright's,
+to run them there too.
 
 ## Browser Support
 
-Requires WebGL 1.0. Works in all modern browsers.
+Requires WebGL 1.0. Works in all modern browsers; the rendering checks run in
+Chromium, Firefox and WebKit. Rendering a nebula inside a worker also needs
+`OffscreenCanvas` with WebGL, which Safari has since version 17.
 
 ## Credits
 
