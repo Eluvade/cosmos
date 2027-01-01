@@ -6,6 +6,7 @@ import { CelestialType, type AxisRange, type CelestialConfig, type RenderProfile
 import { COLOR_SLOTS, LOOP_SECONDS, PALETTES } from './palettes.js';
 import { galaxyPalette } from './galaxy-palette.js';
 import { nebulaPalette } from './nebula-palette.js';
+import { planetPalette } from './planet-palette.js';
 import { starPalette } from './star-palette.js';
 import { globeScene, type ShaderFeature } from './glsl/composer.js';
 import { atmosphere } from './glsl/features/atmosphere.glsl.js';
@@ -44,9 +45,13 @@ const profile = (type: CelestialType, main: string, options: ProfileOptions = {}
   defaults: options.defaults ?? {},
 });
 
-/** A globe the player can land on. */
+/** A globe the player can land on, coloured by a seeded theme. */
 const planet = (type: CelestialType, features: readonly ShaderFeature[], margin: number, options: ProfileOptions = {}) =>
-  profile(type, globeScene(features, margin), options);
+  profile(type, globeScene(features, margin), {
+    ...options,
+    defaults: { ...options.defaults, colorVariation: 1 },
+    seededPalette: planetPalette(type),
+  });
 
 const GROUND = { fbmOctaves: 6, noiseScale: 10 };
 const CLOUDS = { cloudCover: 0.546, cloudScale: 4 };

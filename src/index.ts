@@ -109,5 +109,6 @@ export { CelestialType } from './core/types.js';
 export type { CelestialParams, CelestialConfig, RGBA, RGB, NebulaColors } from './core/types.js';
 export { hashSeed, inclinationFor, unitFromSeed } from './core/seed.js';
 export { galaxyPalette, GALAXY_BASINS, type HueBasin } from './core/galaxy-palette.js';
+export { applyTheme, planetThemeFor, PLANET_THEMES, type PlanetTheme, type Recolor } from './core/planet-palette.js';
 export { starPalette, starClassFor, starTemperature, STAR_CLASSES, type StarClass } from './core/star-palette.js';
 export { srgbToOklch, oklchToSrgb, mixOklab, blackbodyToSrgb, type OKLCh } from './core/color.js';
