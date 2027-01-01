@@ -16,7 +16,7 @@
 // a contradiction — dead gold arms studded with vivid star-forming knots.
 
 import type { RGBA } from './types.js';
-import { unitFromSeed } from './seed.js';
+import { pickWeighted, unitFromSeed } from './seed.js';
 import { srgbToOklch, oklchToSrgb, mixOklab, type OKLCh } from './color.js';
 
 /** A region of palette space: a hue anchor plus the ranges that correlate with it. */
@@ -56,17 +56,6 @@ const COOL: Slot[] = ['arm1', 'arm2', 'knot', 'halo'];
 
 const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
 
-/** Pick a basin by weight from a uniform value. */
-function pickBasin(u: number): HueBasin {
-  const total = GALAXY_BASINS.reduce((s, b) => s + b.weight, 0);
-  let acc = 0;
-  for (const basin of GALAXY_BASINS) {
-    acc += basin.weight / total;
-    if (u < acc) return basin;
-  }
-  return GALAXY_BASINS[GALAXY_BASINS.length - 1];
-}
-
 /** Reference palette in OKLCh, computed once from the shipped RGBA values. */
 let reference: Record<Slot, OKLCh> | null = null;
 
@@ -101,7 +90,7 @@ export function galaxyPalette(
   if (!(variation > 0)) return { ...base };
 
   const ref = referenceOklch(base);
-  const basin = pickBasin(unitFromSeed(seed, 13));
+  const basin = pickWeighted(GALAXY_BASINS, unitFromSeed(seed, 13));
 
   const jitter = (unitFromSeed(seed, 14) * 2 - 1) * basin.jitter;
   const pop    = lerp(basin.pop[0],  basin.pop[1],  unitFromSeed(seed, 15));

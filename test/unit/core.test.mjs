@@ -7,6 +7,7 @@ import { profileFor } from '../../dist/core/profiles.js';
 import { nebulaPalette } from '../../dist/core/nebula-palette.js';
 import { CelestialType } from '../../dist/core/types.js';
 import { LOOP_SECONDS } from '../../dist/core/palettes.js';
+import { pickWeighted } from '../../dist/core/seed.js';
 
 const near = (actual, expected, eps = 1e-9) =>
   assert.ok(Math.abs(actual - expected) <= eps, `${actual} is not ${expected}`);
@@ -44,6 +45,14 @@ test('all animations share one clock', () => {
   const loops = Object.values(LOOP_SECONDS).filter(Boolean);
   const longest = Math.max(...loops);
   for (const loop of loops) assert.equal(longest % loop, 0);
+});
+
+test('weighted picks follow their weights to the ends of the range', () => {
+  const items = [{ weight: 1 }, { weight: 3 }];
+  assert.equal(pickWeighted(items, 0), items[0]);
+  assert.equal(pickWeighted(items, 0.24), items[0]);
+  assert.equal(pickWeighted(items, 0.26), items[1]);
+  assert.equal(pickWeighted(items, 0.999999), items[1]);
 });
 
 test('light is a unit vector on the viewer side, wherever lightPos is', () => {

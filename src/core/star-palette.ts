@@ -16,7 +16,7 @@
 // the designed brightness structure is preserved.
 
 import type { RGBA } from './types.js';
-import { unitFromSeed } from './seed.js';
+import { pickWeighted, unitFromSeed } from './seed.js';
 import { srgbToOklch, oklchToSrgb, mixOklab, blackbodyToSrgb, type OKLCh } from './color.js';
 
 /** A spectral class: a temperature range and how often it comes up. */
@@ -100,20 +100,9 @@ const FEATURE_TEMP: Record<Slot, number> = {
  */
 const REFERENCE_TEMP = 3400;
 
-/** Pick a spectral class by weight from a uniform value. */
-function pickClass(u: number): StarClass {
-  const total = STAR_CLASSES.reduce((s, c) => s + c.weight, 0);
-  let acc = 0;
-  for (const cls of STAR_CLASSES) {
-    acc += cls.weight / total;
-    if (u < acc) return cls;
-  }
-  return STAR_CLASSES[STAR_CLASSES.length - 1];
-}
-
 /** The spectral class a seed produces. */
 export function starClassFor(seed: number): StarClass {
-  return pickClass(unitFromSeed(seed, 19));
+  return pickWeighted(STAR_CLASSES, unitFromSeed(seed, 19));
 }
 
 /** The effective temperature in Kelvin a seed produces. */

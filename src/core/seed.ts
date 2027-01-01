@@ -55,3 +55,9 @@ export function inclinationFor(base: number, minDeg: number, maxDeg: number): nu
 export function rangeFromSeed(base: number, layer: number, [min, max]: readonly [number, number]): number {
   return min + (max - min) * unitFromSeed(base, layer);
 }
+
+/** Pick from a weighted list with a uniform value in [0, 1). */
+export function pickWeighted<T extends { weight: number }>(items: readonly T[], u: number): T {
+  let left = u * items.reduce((sum, item) => sum + item.weight, 0);
+  return items.find(item => (left -= item.weight) < 0) ?? items[items.length - 1];
+}
