@@ -13,7 +13,7 @@
   </a>
 </div>
 
-WebGL/Canvas 2D procedural celestial body renderer. Generates planets, stars, black holes, galaxies, and nebulae in real-time with deterministic seeded output.
+WebGL procedural celestial body renderer. Generates planets, stars, black holes, galaxies, and nebulae in real-time with deterministic seeded output.
 
 Built for [Abyssal Rift](https://abyssalrift.eluvade.com) — a 2D space exploration MMORPG.
 
@@ -28,10 +28,12 @@ Built for [Abyssal Rift](https://abyssalrift.eluvade.com) — a 2D space explora
 - **Deterministic**: Same seed always produces the same result
 - **Real-time animation**: All types except Nebula animate via WebGL shaders
 - **Customizable palettes**: Override any color slot per type
-- **Composable shader architecture**: Shared features (base planet, clouds, craters, atmosphere, etc.) compose into type-specific shaders
+- **Flat, cel-shaded planets**: exact palette colours with hard edges, on a real rotating globe with live, changing weather
+- **Soft backdrops**: stars, black holes, galaxies and nebulae glow behind them
+- **Composable shader architecture**: Features (terrain, clouds, craters, atmosphere, rings, etc.) compose into type-specific shaders
 - **Configurable visuals**: Tune FBM octaves, cloud cover, noise scale, and more per instance
 - **Precompilation API**: Compile shaders during loading screen to avoid runtime stutter
-- **Built-in fallback noise**: Procedurally generated — no external assets required
+- **No assets**: every detail is procedural
 - **Zero dependencies**
 
 ## Install
@@ -46,9 +48,6 @@ npm install @eluvade/cosmos
 import { CelestialGenerator, CelestialType } from '@eluvade/cosmos';
 
 const gen = new CelestialGenerator();
-
-// Optional: load high-quality noise texture for black hole detail
-await gen.loadNoiseTexture('radial-noise.png');
 
 // Optional: precompile shaders during loading screen
 await gen.precompile();
@@ -72,7 +71,8 @@ requestAnimationFrame(loop);
 
 ## Render a Nebula
 
-Nebulae use Canvas 2D (static, rendered once):
+Nebulae are still images, rendered once onto a canvas of their own. This also
+works in a Web Worker, where it returns an `OffscreenCanvas`:
 
 ```ts
 import { renderNebula } from '@eluvade/cosmos';
@@ -120,12 +120,12 @@ const gen = new CelestialGenerator(canvas?: HTMLCanvasElement);
 |--------|-------------|
 | `render(params, time)` | Render a celestial body. Returns `HTMLCanvasElement`. |
 | `renderToImageData(params, time)` | Render and return pixel data as `ImageData`. |
-| `precompile(types?)` | Precompile shaders. Async, yields between compilations. |
-| `loadNoiseTexture(src)` | Load external noise texture for black hole detail. |
-| `setNoiseTexture(source)` | Set noise from an already-loaded `TexImageSource`. |
+| `precompile(types?)` | Compile shaders in parallel without blocking. |
+| `isContextLost()` | Whether the browser dropped the WebGL context. |
 | `getCanvas()` | Get the underlying canvas element. |
-| `getLoopDuration(type, speed?)` | Get seamless loop duration in seconds. |
+| `getLoopDuration(type, speed?)` | Get seamless loop duration in seconds. All types share one clock: planets turn once per 20 s at speed 1, and every loop divides 60 s. |
 | `dispose()` | Release all WebGL resources. |
+| `loadNoiseTexture(src)`, `setNoiseTexture(source)` | Deprecated, do nothing: all detail is procedural. |
 
 **Static methods:**
 
@@ -157,19 +157,19 @@ Tunable visual parameters (all optional, sensible defaults per type):
 
 | Parameter | Default | Description |
 |-----------|---------|-------------|
-| `fbmOctaves` | 6 | FBM octave count for base layers |
+| `fbmOctaves` | 4–6 | Terrain detail octaves, 1–10. Each value compiles its own shader |
 | `noiseScale` | 10 | Base noise scale |
 | `cloudCover` | 0.546 | Cloud cover threshold (0-1) |
 | `cloudScale` | 4 | Cloud noise scale |
 | `landCutoff` | 0.5 | Land visibility threshold |
 | `craterScale` | 5 | Crater noise scale |
 | `flowCutoff` | 0.6 | Lava/ice flow threshold |
-| `flowOctaves` | 5 | Flow layer FBM octaves |
+| `flowOctaves` | 4–5 | Flow layer octaves, 1–10. Each value compiles its own shader |
 | `flowScale` | 10 | Flow layer noise scale |
 | `inclinationDeg` | — | Galaxy: explicit tilt in degrees. Overrides the seeded range |
 | `inclinationMin` | 12 | Galaxy: lower bound of the seed-derived tilt range |
 | `inclinationMax` | 74 | Galaxy: upper bound of the seed-derived tilt range |
-| `colorVariation` | 0.35 galaxy / 1.0 star | How far the seeded palette may drift from the reference (0–1) |
+| `colorVariation` | 0.35 galaxy / 1.0 others | How far the seeded palette may drift from the reference (0–1) |
 
 ### `CelestialType`
 
@@ -183,14 +183,14 @@ enum CelestialType {
 
 ### `renderNebula(seed, size?, colors?)`
 
-Standalone Canvas 2D nebula renderer. Returns `HTMLCanvasElement`.
+Standalone nebula renderer, with its own shared WebGL context.
 
 ```ts
 function renderNebula(
   seed: number,
   size?: number,          // Default: 512
   colors?: NebulaColors,  // Optional color overrides
-): HTMLCanvasElement;
+): HTMLCanvasElement | OffscreenCanvas;
 ```
 
 ## Custom Palettes
@@ -271,6 +271,44 @@ gen.render({
 The regions themselves are exported as `GALAXY_BASINS` if you want to retune or
 extend them.
 
+### Planets: curated themes
+
+Planets never get random hues. The seed picks a hand-written theme, and the
+theme recolours groups of slots together, so sea, land, sky and cloud always
+belong to the same world. The original palette is the most common theme for
+every type, and a little seeded play in hue and saturation keeps two worlds
+that share a theme from being identical.
+
+| Type | Themes |
+|------|--------|
+| Terrain (wet) | verdant, autumn, savanna, rainforest, crimson flora, violet flora, jade sea |
+| Aquatic | ocean, lagoon, abyss, kelp, coral, wine sea |
+| Terrain (dry) | desert, rust, ochre, salt flat, rose, sage, slate |
+| Barren | lunar, ash, copper, dust, verdigris, mauve |
+| Molten | magma, basalt, sulfur, blue flame, plasma, witchfire |
+| Ice | glacial, deep freeze, tholin, mint, blush, methane |
+| Gas giants | amber, cream, azure, jade, rose, violet |
+
+Set `colorVariation` to 0 for the original palette, read a seed's theme with
+`planetThemeFor(type, seed)`, or pin one:
+
+```ts
+import { applyTheme, PLANET_THEMES, CelestialGenerator, CelestialType } from '@eluvade/cosmos';
+
+const type = CelestialType.Ice;
+const tholin = PLANET_THEMES[type].find(t => t.name === 'tholin');
+gen.render({ type, seed: 7, colors: applyTheme(tholin, CelestialGenerator.getDefaultPalette(type)) }, time);
+```
+
+Add your own by pushing onto `PLANET_THEMES[type]`. `hue` is an OKLCh angle for
+a group's first shade, `chroma` a multiplier and `light` a small lightness shift:
+
+```ts
+PLANET_THEMES[CelestialType.Barren].push({
+  name: 'rust belt', weight: 0.1, groups: { base: { hue: 40, chroma: 1.5 }, crater: { hue: 30 } },
+});
+```
+
 ### Stars: spectral class
 
 A star's colour isn't a free parameter — it's surface temperature. The seed
@@ -348,31 +386,45 @@ available directly if you want to colour UI or lighting to match.
 
 ## Architecture
 
+Hexagonal: the core describes *what* to draw as plain data, and knows nothing
+about WebGL or the DOM. A test enforces the dependency direction.
+
 ```
 src/
-  index.ts              Public API
-  types.ts              Type definitions
-  seed.ts               Integer hash seed derivation
-  palettes.ts           Reference color palettes
-  color.ts              OKLCh color space + blackbody
-  galaxy-palette.ts     Procedural galaxy palette model
-  star-palette.ts       Spectral-class star palette model
-  webgl.ts              WebGL utilities
-  noise.ts              Procedural fallback noise
-
-  glsl/
-    header.glsl.ts      Vertex shader + fragment header
-    common.glsl.ts      Shared GLSL functions (branchless)
-    composer.ts          Feature composition engine
-    features/            6 composable GLSL features
-    standalone/          5 standalone type shaders
-
-  profiles/             12 render profiles (feature configs)
-  renderers/
-    shader-renderer.ts  Generic GLSL renderer
-    black-hole.ts       Multi-pass black hole pipeline
-    nebula.ts           Canvas 2D nebula renderer
+  index.ts                 Public API; wires the adapters to the application
+  core/                    Pure: no DOM, no WebGL
+    types.ts               Type definitions
+    profiles.ts            What each celestial type is made of
+    frame.ts               Render parameters -> shader uniforms
+    noise.ts               The noise lattice every shader samples
+    seed.ts                Integer hash seed derivation
+    color.ts               OKLCh color space + blackbody
+    palettes.ts            Reference palettes and loop durations
+    *-palette.ts           Seeded palette models
+    glsl/
+      lib.glsl.ts          Noise, palette steps, compositing
+      composer.ts          Assembles features into a globe
+      features/            Reusable surface and overlay features
+      scenes/              Star, galaxy, black hole, nebula
+  ports/renderer.ts        What the application needs from a graphics backend
+  app/body-renderer.ts     Draws bodies through that port
+  adapters/                WebGL and canvas implementations
 ```
+
+A planet is a list of features, e.g. `[ground, craters, flows('river', 3)]`.
+A new feature is an object with up to three GLSL snippets: `functions`,
+`surface` and `overlay`.
+
+## Development
+
+```bash
+npm test                     # unit tests, then rendering checks in a headless browser
+npm run bench                # ms per frame for each type
+npm run bench -- other/dist  # the same, compared with another build
+```
+
+The browser checks drive an installed Chrome, Edge or Chromium directly. Set
+`COSMOS_BROWSER` if yours is somewhere unusual.
 
 ## Browser Support
 
@@ -382,9 +434,9 @@ Requires WebGL 1.0. Works in all modern browsers.
 
 This project builds on the work of several talented creators:
 
-- **[Deep-Fold](https://github.com/Deep-Fold)** — Planet shaders ported from [PixelPlanets](https://github.com/Deep-Fold/PixelPlanets) (Godot → WebGL)
-- **[Cas van den Elzen](https://codepen.io/cas-van-den-elzen)** ([@cas-van-den-elzen](https://codepen.io/cas-van-den-elzen)) — Black hole renderer based on [this CodePen](https://codepen.io/cas-van-den-elzen/pen/MWLNEoz)
-- **[Sophia / Fractal Kitty](https://fractalkitty.com)** ([@fractalkitty](https://mathstodon.xyz/@fractalkitty)) — Nebula renderer based on [this CodePen](https://codepen.io/fractalkitty/pen/qBxeoLZ)
+- **[Deep-Fold](https://github.com/Deep-Fold)** — The original planet shaders were ported from [PixelPlanets](https://github.com/Deep-Fold/PixelPlanets) (Godot → WebGL)
+- **[Cas van den Elzen](https://codepen.io/cas-van-den-elzen)** ([@cas-van-den-elzen](https://codepen.io/cas-van-den-elzen)) — The original black hole renderer was based on [this CodePen](https://codepen.io/cas-van-den-elzen/pen/MWLNEoz)
+- **[Sophia / Fractal Kitty](https://fractalkitty.com)** ([@fractalkitty](https://mathstodon.xyz/@fractalkitty)) — The original nebula renderer was based on [this CodePen](https://codepen.io/fractalkitty/pen/qBxeoLZ)
 
 ## License
 
