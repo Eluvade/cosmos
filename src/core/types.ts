@@ -79,89 +79,36 @@ export interface CelestialConfig {
   colorVariation: number;
 }
 
-/** How a render profile produces its shader. */
-export type RenderMode = 'composed' | 'standalone' | 'multipass' | 'canvas2d';
+/** Named colours of a body. */
+export type Palette = Record<string, RGBA>;
 
-/** Descriptor for a composable GLSL feature snippet. */
-export interface ShaderFeature {
-  id: string;
-  /** Which u_seed indices this feature reads. */
-  seedSlots: number[];
-  /** [start, end) range of u_col indices this feature reads. */
-  colorSlotRange: [number, number];
-  /** Returns parameterized GLSL code to be inserted into main(). */
-  glsl: (params: Record<string, number>) => string;
+/** Seeded range of axis orientations, in radians. */
+export interface AxisRange {
+  /** Lean within the picture plane. */
+  roll: readonly [number, number];
+  /** Lean toward (-) or away from (+) the viewer. */
+  pitch: readonly [number, number];
 }
 
-/** A feature instance with its parameters bound. */
-export interface BoundFeature {
-  feature: ShaderFeature;
-  params: Record<string, number>;
-}
-
-/** Render profile for a celestial type. */
+/** Everything needed to draw one celestial type. */
 export interface RenderProfile {
   type: CelestialType;
-  mode: RenderMode;
-  /** UV scaling factor (1.05 for types with atmosphere, 1.0 otherwise). */
-  uvScaling: number;
-  /** For composed mode: ordered feature list. */
-  features?: BoundFeature[];
-  /** For standalone mode: complete fragment shader main() body. */
-  standaloneGlsl?: string;
+  /** main() body of the fragment shader; see `fragmentShader`. */
+  shader: string;
   /** Default color palette. Also the reference `seededPalette` varies from. */
-  palette: Record<string, RGBA>;
+  palette: Palette;
   /**
    * Optional seeded palette derivation. When present and `colorVariation` is
    * above 0, replaces `palette` as the base that user `colors` override.
    */
-  seededPalette?: (seed: number, variation: number, base: Record<string, RGBA>) => Record<string, RGBA>;
-  /** Ordered slot names mapping to u_col0..u_col15. */
+  seededPalette?: (seed: number, variation: number, base: Palette) => Palette;
+  /** Names of the palette slots the shader may read. */
   colorSlots: string[];
-  /** Loop period LCM for seamless animation. */
-  loopLCM: number;
-  /** Default config values for this type. */
+  /** Animation loop length at timeSpeed 1, in seconds. 0 for still images. */
+  loop: number;
+  axis: AxisRange;
+  /** Default config values. Each is a uniform the shader may read. */
   defaults: Partial<CelestialConfig>;
-}
-
-// --- Black Hole types ---
-
-export interface BHGradientStop { offset: number; color: string; }
-export interface BHMaskStop { offset: number; alpha: number; }
-
-export interface BHTheme {
-  glow: BHGradientStop[];
-  hGlow: BHGradientStop[];
-  backglow: BHGradientStop[];
-  holeBloom: string;
-  holeHalo: string;
-  holeOuterRim: string;
-  /** Partial rgba string — alpha appended at use site. */
-  holeInsetA: string;
-  /** Partial rgba string — alpha appended at use site. */
-  holeInsetB: string;
-}
-
-export interface BlackHoleState {
-  prog: WebGLProgram;
-  locMvp: WebGLUniformLocation;
-  locModel: WebGLUniformLocation;
-  locTex: WebGLUniformLocation;
-  locAlpha: WebGLUniformLocation;
-  locClipZ: WebGLUniformLocation;
-  aPosLoc: number;
-  proj: Float32Array;
-  texGlow: WebGLTexture;
-  glowHW: number;
-  glowHH: number;
-  texHGlow: WebGLTexture;
-  hglowHS: number;
-  texBglow: WebGLTexture;
-  bglowHS: number;
-  texHole: WebGLTexture;
-  holeHS: number;
-  texEH: WebGLTexture | null;
-  texHEH: WebGLTexture | null;
 }
 
 // --- Nebula types ---

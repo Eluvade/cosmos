@@ -147,7 +147,6 @@
 
         for (const type of types) {
             const gen = new CelestialGenerator();
-            gen.loadNoiseTexture('./radial-noise.png').catch(() => {});
             generators.push(gen);
 
             const params = { type, seed, resolution, timeSpeed: 1.0 };
@@ -184,7 +183,7 @@
             planetData.push({ gen, params, fpsLabel, frames: 0, lastTime: performance.now() });
         }
 
-        // Nebula (static, Canvas 2D)
+        // Nebula (a still image)
         addNebulaCard(grid, seed, resolution, displaySize);
 
         status.textContent = `${types.length + 1} celestial bodies rendering (nebula is static, others real-time WebGL)`;

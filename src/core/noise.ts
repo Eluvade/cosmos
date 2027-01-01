@@ -1,70 +1,38 @@
 // ============================================================================
-// Noise Texture — procedural fallback + external loader
+// Noise lattice: the one texture every shader samples
 // ============================================================================
 
-/**
- * Generate a deterministic procedural radial noise texture using Canvas 2D.
- * Used as a built-in fallback for the black hole accretion disk.
- *
- * @param size Texture dimensions (default 128).
- * @returns HTMLCanvasElement containing the noise pattern.
- */
-export function generateFallbackNoise(size = 128): HTMLCanvasElement {
-  const canvas = document.createElement('canvas');
-  canvas.width = size;
-  canvas.height = size;
-  const ctx = canvas.getContext('2d')!;
+/** Lattice side length. A power of two, so WebGL 1 can wrap it. */
+export const LATTICE_SIZE = 256;
 
-  // Deterministic seeded RNG (simple LCG)
-  let seed = 48271;
-  const rng = () => {
-    seed = (seed * 16807) % 2147483647;
-    return (seed - 1) / 2147483646;
-  };
+/** How far one step in z slides the lattice in x and y. */
+export const LATTICE_Z_STEP: readonly [number, number] = [37, 17];
 
-  // Fill with base gray
-  ctx.fillStyle = 'rgb(128,128,128)';
-  ctx.fillRect(0, 0, size, size);
-
-  // Draw radial noise circles
-  const cx = size / 2;
-  const cy = size / 2;
-  const count = size * 8;
-  for (let i = 0; i < count; i++) {
-    const angle = rng() * Math.PI * 2;
-    const dist = rng() * size * 0.5;
-    const x = cx + Math.cos(angle) * dist;
-    const y = cy + Math.sin(angle) * dist;
-    const r = rng() * size * 0.08 + 1;
-    const v = Math.floor(80 + rng() * 96);
-    const a = 0.1 + rng() * 0.3;
-    ctx.fillStyle = `rgba(${v},${v},${v},${a})`;
-    ctx.beginPath();
-    ctx.arc(x, y, r, 0, Math.PI * 2);
-    ctx.fill();
-  }
-
-  // Radial fade to edge
-  const g = ctx.createRadialGradient(cx, cy, 0, cx, cy, size * 0.5);
-  g.addColorStop(0, 'rgba(128,128,128,0)');
-  g.addColorStop(0.7, 'rgba(128,128,128,0)');
-  g.addColorStop(1, 'rgba(128,128,128,0.5)');
-  ctx.fillStyle = g;
-  ctx.fillRect(0, 0, size, size);
-
-  return canvas;
+/** Integer hash of a cell index to a byte. */
+function hashByte(index: number, channel: number): number {
+  let h = Math.imul(index + 1, 0x9e3779b1) ^ Math.imul(channel + 1, 0x85ebca6b);
+  h = Math.imul(h ^ (h >>> 15), 0x2c1b3c6d);
+  h = Math.imul(h ^ (h >>> 12), 0x297a2d39);
+  return (h ^ (h >>> 15)) >>> 24;
 }
 
 /**
- * Load a noise texture image from a URL.
- * @returns Promise resolving to the loaded HTMLImageElement.
+ * Build the RGBA lattice behind the GLSL `noise3`.
+ *
+ * It packs two independent random fields as (R, G) and (B, A). In each pair the
+ * second channel is the first one shifted by LATTICE_Z_STEP, i.e. the next z
+ * slice. A single bilinear fetch therefore returns both slices of both fields,
+ * which makes one fetch worth two full trilinear 3D noise lookups.
  */
-export function loadNoiseImage(src: string): Promise<HTMLImageElement> {
-  return new Promise((resolve, reject) => {
-    const img = new Image();
-    img.crossOrigin = 'anonymous';
-    img.onload = () => resolve(img);
-    img.onerror = () => reject(new Error(`Failed to load noise texture: ${src}`));
-    img.src = src;
-  });
+export function createNoiseLattice(size = LATTICE_SIZE): Uint8Array {
+  const [dx, dy] = LATTICE_Z_STEP;
+  const wrap = (x: number, y: number) => ((y + size) % size) * size + ((x + size) % size);
+  const data = new Uint8Array(size * size * 4);
+  for (let y = 0; y < size; y++) {
+    for (let x = 0; x < size; x++) {
+      const here = wrap(x, y), next = wrap(x + dx, y + dy);
+      data.set([hashByte(here, 0), hashByte(next, 0), hashByte(here, 1), hashByte(next, 1)], here * 4);
+    }
+  }
+  return data;
 }

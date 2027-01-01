@@ -50,3 +50,8 @@ export function inclinationFor(base: number, minDeg: number, maxDeg: number): nu
   const u = ((hashSeed(base, 11) % 1) + hashSeed(base, 12) / 100) % 1;
   return minDeg + (maxDeg - minDeg) * u;
 }
+
+/** A seeded value inside a range. */
+export function rangeFromSeed(base: number, layer: number, [min, max]: readonly [number, number]): number {
+  return min + (max - min) * unitFromSeed(base, layer);
+}

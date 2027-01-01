@@ -60,35 +60,35 @@ export const PALETTES: Record<string, Record<string, RGBA>> = {
     knot: [1.000, 0.541, 0.616, 1], dust: [0.180, 0.106, 0.129, 1],
     halo: [0.318, 0.294, 0.514, 1],
   },
+  [CelestialType.Nebula]: {
+    dominant: [0.690, 0.290, 0.480, 1],
+    accent1: [0.960, 0.840, 0.800, 1], accent2: [0.250, 0.560, 0.800, 1], accent3: [0.860, 0.480, 0.260, 1],
+  },
 };
 
-/** Ordered color slot names per type, mapping to u_col0, u_col1, ... */
-export const COLOR_SLOTS: Record<string, string[]> = {
-  [CelestialType.TerrainWet]: ['base1','base2','base3','land1','land2','land3','land4','cloud1','cloud2','cloud3','cloud4','atmo1','atmo2','atmo3'],
-  [CelestialType.TerrainDry]: ['col1','col2','col3','col4'],
-  [CelestialType.Aquatic]: ['base1','base2','base3','land1','land2','land3','land4','cloud1','cloud2','cloud3','cloud4','atmo1','atmo2','atmo3'],
-  [CelestialType.Barren]: ['base1','base2','base3','crater1','crater2'],
-  [CelestialType.GasGiant]: ['gas_base1','gas_base2','gas_base3','gas_base4','gas_dark1','gas_dark2','gas_dark3','gas_dark4'],
-  [CelestialType.GasGiantRinged]: ['gas1','gas2','gas3','gas4','gas_dark1','gas_dark2','gas_dark3','gas_dark4','ring1','ring2','ring3','ring4'],
-  [CelestialType.Molten]: ['base1','base2','base3','crater1','crater2','river1','river2','river3'],
-  [CelestialType.Ice]: ['base1','base2','base3','lake1','lake2','lake3','cloud1','cloud2','cloud3','cloud4'],
-  [CelestialType.Star]: ['star1','star2','star3','star4','glow'],
-  [CelestialType.BlackHole]: ['glow1','glow2','glow3','glow4','purple','rim','inset'],
-  [CelestialType.Galaxy]: ['core','bulge','arm1','arm2','knot','dust','halo'],
-};
+/** Ordered color slot names per type. */
+export const COLOR_SLOTS: Record<string, string[]> = Object.fromEntries(
+  Object.entries(PALETTES).map(([type, palette]) => [type, Object.keys(palette)]),
+);
 
-/** Loop period LCMs (noise wrap sizes across all layers) for seamless animation. */
-export const LOOP_LCMS: Record<string, number> = {
-  [CelestialType.TerrainWet]: 20,
-  [CelestialType.TerrainDry]: 10,
-  [CelestialType.Aquatic]: 20,
-  [CelestialType.Barren]: 10,
-  [CelestialType.GasGiant]: 9,
-  [CelestialType.GasGiantRinged]: 75,
-  [CelestialType.Molten]: 10,
-  [CelestialType.Ice]: 20,
-  [CelestialType.Star]: 60,
-  [CelestialType.BlackHole]: 10,
-  [CelestialType.Galaxy]: 20,
+/** Seconds a planet takes to turn once at timeSpeed 1. Everything else keeps step with it. */
+const DAY = 20;
+
+/**
+ * Seamless animation loop per type, in seconds at timeSpeed 1. 0 = static.
+ * All are whole days and all divide three days, so a mixed scene realigns.
+ */
+export const LOOP_SECONDS: Record<string, number> = {
+  [CelestialType.TerrainWet]: DAY,
+  [CelestialType.TerrainDry]: DAY,
+  [CelestialType.Aquatic]: DAY,
+  [CelestialType.Barren]: DAY,
+  [CelestialType.GasGiant]: DAY,
+  [CelestialType.GasGiantRinged]: DAY,
+  [CelestialType.Molten]: DAY,
+  [CelestialType.Ice]: DAY,
+  [CelestialType.BlackHole]: DAY,
+  [CelestialType.Star]: 3 * DAY,
+  [CelestialType.Galaxy]: 3 * DAY,
   [CelestialType.Nebula]: 0,
 };
